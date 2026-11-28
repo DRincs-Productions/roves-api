@@ -41,7 +41,8 @@ own `CLAUDE.md`, "Cutting a versioned release" section).
   Closes every open window via Roves' own window API — **not** `window.close()`, which isn't
   reliable for a shell-created top-level window (see that module's own doc comment). And
   `relaunch()` (CEF player): closes the game and starts it again, for mod and DLC changes.
-- **`mods`** — mods and DLC in the CEF player: `isSupported()`, `list()` (id, name,
+- **`mods`** — mods and DLC in the CEF player: `isAvailable()` (this device handles add-ons:
+  show your "DLC & Mods" screen only then), `isSupported()` (third-party mods allowed), `list()` (id, name,
   description, cover image URL, version, compatibility and the reasons, required mods, shared
   and bundled libraries), `setEnabled(id, enabled)`, `setOrder(ids)`, `restartRequired()`
   and `loadAll(api)`, which runs every active add-on's `main` module with the API object your

@@ -12,6 +12,11 @@
  * Outside the player (a browser, older shells) every read degrades to a
  * harmless default (`false` / `[]`) and never throws.
  *
+ * Two different questions: {@link ModsApi.isAvailable} tells whether this
+ * device handles add-ons at all (desktop player v0.9.2 or newer: show your
+ * "DLC & Mods" screen), {@link ModsApi.isSupported} whether third-party mods
+ * are allowed (a game packaged with `--no-mods` still loads its official DLC).
+ *
  * @example
  * ```ts
  * import { mods } from "@drincs/roves-api/mods";
@@ -71,6 +76,12 @@ export interface ModLoadResult {
 }
 
 export interface ModsApi {
+	/**
+	 * `true` when this device handles add-ons: a Roves player with the mods
+	 * host API (desktop, v0.9.2 or newer), even when third-party mods are
+	 * turned off. `false` in a browser, on mobile and on older players.
+	 */
+	isAvailable(): Promise<boolean>;
 	/** `false` when the game was packaged without mod support (DLC may still load). */
 	isSupported(): Promise<boolean>;
 	/** Every DLC and mod found, in load order. */
@@ -125,6 +136,13 @@ async function callMods<T>(
 }
 
 export const mods: ModsApi = {
+	async isAvailable() {
+		return callMods<unknown>("is_supported").then(
+			(answer) => typeof answer === "boolean",
+			() => false,
+		);
+	},
+
 	async isSupported() {
 		return callMods<boolean>("is_supported").catch(() => false);
 	},

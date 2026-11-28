@@ -60,6 +60,7 @@ function info(id: string, main_url: string | null, active = true): ModInfo {
 
 test("outside the player: harmless defaults, no request", async () => {
 	const calls = record(() => true);
+	assert.equal(await mods.isAvailable(), false);
 	assert.equal(await mods.isSupported(), false);
 	assert.deepEqual(await mods.list(), []);
 	assert.equal(await mods.restartRequired(), false);
@@ -123,4 +124,14 @@ test("loadAll(): active add-ons with a main module, in order; failures isolated"
 	} finally {
 		console.error = original;
 	}
+});
+
+test("isAvailable: any answer of the mods API, not the mods switch", async () => {
+	scope.window = { __ROVES__: MARKER };
+	record(() => false);
+	assert.equal(await mods.isAvailable(), true);
+	assert.equal(await mods.isSupported(), false);
+	scope.fetch = (async () =>
+		new Response("unknown module", { status: 404 })) as typeof fetch;
+	assert.equal(await mods.isAvailable(), false);
 });
