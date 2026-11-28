@@ -18,7 +18,7 @@ import { achievements } from "@drincs/roves-api/achievements";
 ## Compatible Roves shell version
 
 This version of `@drincs/roves-api` targets Roves shell
-[`v0.3.0`](https://github.com/DRincs-Productions/roves/releases/tag/v0.3.0) — see that
+[`v0.9.2`](https://github.com/DRincs-Productions/roves/releases/tag/v0.9.2) (mods and DLC need it) — see that
 version's own `COMPATIBLE_SHELL_VERSION` export (`@drincs/roves-api/version`) if you need
 this at runtime (e.g. to log it, or to warn a player running against a mismatched shell). It
 isn't a live check against the running shell — `roves:` has no "get version" command today,
