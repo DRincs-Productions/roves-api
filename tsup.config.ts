@@ -10,6 +10,7 @@ export default defineConfig({
 		cache: "src/cache.ts",
 		saves: "src/saves.ts",
 		mods: "src/mods.ts",
+		startup: "src/startup.ts",
 		version: "src/version.ts",
 	},
 	format: ["cjs", "esm"],
