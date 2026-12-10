@@ -1,4 +1,4 @@
-// First-launch preparation over the CEF player's HTTP host API (Node >= 22.6: `npm test`).
+// Startup preparation over the CEF player's HTTP host API (Node >= 22.6: `npm test`).
 import assert from "node:assert/strict";
 import { afterEach, test } from "node:test";
 import { isPrepareNeeded, prepare } from "../src/startup.ts";
@@ -56,7 +56,7 @@ test("a warm launch or an older player skips the work", async () => {
 	}
 });
 
-test("a cold launch runs the work, then releases the startup screen", async () => {
+test("a preparing launch runs the work, then releases the startup screen", async () => {
 	scope.window = { __ROVES__: MARKER };
 	const calls = record(true);
 	assert.equal(await isPrepareNeeded(), true);

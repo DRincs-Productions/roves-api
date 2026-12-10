@@ -1,25 +1,19 @@
 /**
- * First-launch preparation — talks to the Roves CEF player's same-origin HTTP
- * host API (`<api>core/<command>`, when `window.__ROVES__` is its frozen
- * marker: see `@drincs/roves-api/core`).
+ * Startup preparation — talks to the Roves CEF player's same-origin HTTP host
+ * API (`<api>core/<command>`, when `window.__ROVES__` is its frozen marker: see
+ * `@drincs/roves-api/core`).
  *
- * The first time a game draws a new combination of effects (a blurred,
- * shadowed, animated dialog), the GPU compiles the shaders it needs, which can
- * freeze one frame for a fraction of a second: an opening animation is lost.
- * The compiled shaders are kept in the player's profile, so this only happens
- * on a launch with a cold GPU cache (first launch, after a player update, after
- * the cache was cleared).
- *
- * {@link prepare} lets the game draw its heavy screens once on such a launch,
- * while the player keeps its startup screen over the game: the screens are
- * drawn for real, so every shader they need is compiled, but the player sees
- * the startup screen until the work is done. On every other launch (and in a
- * browser, on mobile, in older players) the work is skipped.
+ * {@link prepare} runs the game's own startup work (downloading online assets,
+ * loading data) while the player keeps its startup screen over the game, so
+ * the player sees the game only when it is ready. In the Roves player it runs
+ * at every launch; in a browser, on mobile and in older players the work is
+ * skipped.
  *
  * The player waits only for games that declare it: `roves bundle` (roves-cli)
  * writes `"prepare": true` in `game/roves-game.json` when the build calls
  * {@link prepare}. The startup screen gives way after at most 10 seconds even
- * if the work never ends.
+ * if the work never ends, so keep longer work (a large download) running after
+ * the preparation, with the game's own progress screen.
  *
  * @example
  * ```ts
@@ -27,9 +21,7 @@
  *
  * // Once the main menu is mounted:
  * await prepare(async () => {
- *   await openSettings();
- *   await nextFrames(2);
- *   closeSettings();
+ *   await Assets.loadBundle("main-menu");
  * });
  * ```
  */
@@ -53,9 +45,8 @@ async function callCore(api: string, command: string): Promise<unknown> {
 }
 
 /**
- * Whether this launch should prepare: a Roves player with a cold GPU cache,
- * for a game that declares the preparation. `false` everywhere else, never
- * throws.
+ * Whether this launch should prepare: a Roves player running a game that
+ * declares the preparation. `false` everywhere else, never throws.
  */
 export async function isPrepareNeeded(): Promise<boolean> {
 	const api = hostApi();
