@@ -13,7 +13,9 @@
  * writes `"prepare": true` in `game/roves-game.json` when the build calls
  * {@link prepare}. The startup screen gives way after at most 10 seconds even
  * if the work never ends, so keep longer work (a large download) running after
- * the preparation, with the game's own progress screen.
+ * the preparation, with the game's own progress screen. With a custom startup
+ * screen (`@drincs/roves-api/splash`) the preparation holds that screen's
+ * `ctx.gameReady` instead of the player's native screen.
  *
  * @example
  * ```ts
@@ -76,6 +78,8 @@ export async function prepare(
 		} catch {
 			// The player ends the startup screen on its own after its time limit.
 		}
+		// A custom startup screen (`@drincs/roves-api/splash`) waits for this.
+		window.dispatchEvent(new Event("roves:prepared"));
 	}
 	return true;
 }

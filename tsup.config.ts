@@ -11,6 +11,7 @@ export default defineConfig({
 		saves: "src/saves.ts",
 		mods: "src/mods.ts",
 		startup: "src/startup.ts",
+		splash: "src/splash.ts",
 		version: "src/version.ts",
 	},
 	format: ["cjs", "esm"],

@@ -48,6 +48,16 @@ own `CLAUDE.md`, "Cutting a versioned release" section).
   and `loadAll(api)`, which runs every active add-on's `main` module with the API object your
   game exposes. `defineMod()` types an add-on's module. Changes apply at the next launch
   (`relaunch()`). See the wiki's "Mods and DLC" page.
+- **`splash`** — a custom startup screen (CEF player v0.10.1+, packaged with roves-cli
+  `--splash`): `defineSplash({ native, holdNative, show(ctx) })` types the module, whose
+  `show` draws in a full-window shadow-root overlay above the loading game. `native` chooses the
+  player-drawn screen before the page paints (`roves`, `background`, `image`); `ctx` gives the
+  loading state (`state`, `on("state")`, `gameLoaded`, `gameReady`, which waits for
+  `prepare()`), `info` (game name and version, `system_info`, locale), `native.release()` /
+  `show()` / `hide()` for the player's screen, `wait`, `finish({ fadeMs })` and an abort
+  `signal`. `runSplash()` is the runtime the player's loader calls; the overlay ends at the
+  latest 30 s after `gameReady` (`SPLASH_READY_CAP_MS`). Top-level code must not use the DOM:
+  roves-cli evaluates it in Node to read `native`. See the wiki's "splash" page.
 - **`steam`** — a full Steamworks wrapper (achievements, stats, DLC, overlay, store), talking
   to its own dedicated `steam:` protocol (`servo/ports/servoshell/desktop/protocols/steam.rs`).
   Requires the native binary to be built with `--features steam`; every function degrades to
