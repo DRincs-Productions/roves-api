@@ -10,6 +10,16 @@ const scope = globalThis as {
 const realFetch = scope.fetch;
 const MARKER = Object.freeze({ transport: "http", api: "/__roves/" });
 
+/** A `window` inside Roves that records the events `prepare()` dispatches. */
+function rovesWindow(): string[] {
+	const events: string[] = [];
+	scope.window = {
+		__ROVES__: MARKER,
+		dispatchEvent: (event: Event) => events.push(event.type),
+	};
+	return events;
+}
+
 function record(needed: boolean | "404"): string[] {
 	const calls: string[] = [];
 	scope.fetch = (async (url: string) => {
@@ -41,7 +51,7 @@ test("outside Roves the work never runs and nothing is fetched", async () => {
 });
 
 test("a warm launch or an older player skips the work", async () => {
-	scope.window = { __ROVES__: MARKER };
+	rovesWindow();
 	for (const needed of [false, "404"] as const) {
 		const calls = record(needed);
 		let ran = false;
@@ -57,7 +67,7 @@ test("a warm launch or an older player skips the work", async () => {
 });
 
 test("a preparing launch runs the work, then releases the startup screen", async () => {
-	scope.window = { __ROVES__: MARKER };
+	const events = rovesWindow();
 	const calls = record(true);
 	assert.equal(await isPrepareNeeded(), true);
 	const order: string[] = [];
@@ -72,10 +82,11 @@ test("a preparing launch runs the work, then releases the startup screen", async
 		"/__roves/core/prepare_needed",
 		"/__roves/core/prepared",
 	]);
+	assert.deepEqual(events, ["roves:prepared"]);
 });
 
 test("a failing preparation still releases the startup screen", async () => {
-	scope.window = { __ROVES__: MARKER };
+	const events = rovesWindow();
 	const calls = record(true);
 	await assert.rejects(
 		prepare(() => {
@@ -84,4 +95,5 @@ test("a failing preparation still releases the startup screen", async () => {
 		/boom/,
 	);
 	assert.equal(calls.at(-1), "/__roves/core/prepared");
+	assert.deepEqual(events, ["roves:prepared"]);
 });
