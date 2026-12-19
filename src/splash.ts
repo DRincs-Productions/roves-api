@@ -109,7 +109,12 @@ export interface SplashInfo {
 }
 
 export interface NativeControls {
-	/** Lets the overlay replace the native screen (the next game frame). */
+	/**
+	 * Lets the overlay replace the native screen (the next game frame).
+	 * Resolves once that frame was produced, so an animation started after
+	 * `await release()` is seen from its start (at most 250 ms more when the
+	 * window does not draw, for example minimized).
+	 */
 	release(): Promise<void>;
 	/**
 	 * Shows a native screen again above everything: the one configured in
@@ -228,8 +233,7 @@ export async function runSplash(definition: SplashDefinition): Promise<void> {
 	const holdNative = inRoves && (player.hold ?? definition.holdNative ?? false);
 
 	const host = document.createElement("roves-splash");
-	host.style.cssText =
-		"position:fixed;inset:0;z-index:2147483647;";
+	host.style.cssText = "position:fixed;inset:0;z-index:2147483647;";
 	host.tabIndex = -1;
 	const root = host.attachShadow({ mode: "open" });
 	document.documentElement.append(host);
@@ -311,6 +315,11 @@ export async function runSplash(definition: SplashDefinition): Promise<void> {
 		await quietly(core("splash_native", { post: true, args }));
 		native = args.action === "show" ? "shown" : "released";
 		emit();
+		// The player swaps its native screen at the next game frame: wait for it.
+		await Promise.race([
+			nextFrame().then(nextFrame),
+			new Promise<void>((resolve) => setTimeout(resolve, 250)),
+		]);
 	};
 	const controls: NativeControls = {
 		release: () => nativeCall({ action: "release" }),
